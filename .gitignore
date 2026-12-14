@@ -1,0 +1,26 @@
+# Secrets / credentials
+.env
+.env.*
+!.env.example
+license.key
+licenses.json
+
+# Python
+__pycache__/
+*.pyc
+
+# PyInstaller build output
+build/
+dist/
+
+# Real, logged-in Chrome profile (cookies/session data) - never commit
+chrome-profile/
+
+# Logs
+*.log
+
+# Generated run output
+output/*
+
+# Packaged client distribution (built exe + a real license key + a real chrome profile)
+client-package-CLIENT1/

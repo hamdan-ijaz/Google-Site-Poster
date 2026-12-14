@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Google Sites Auto-Poster</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Google Sites Auto-Poster</h1>
+    <p class="sub">Requires <code>launch_real_chrome.bat</code> already running and logged in to Google. Output (links, reports) is saved directly in the <code>output</code> folder next to the tool.</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="post-to-post">Post to Post</button>
+    <button class="tab-btn" data-tab="ai-generated">AI Generated</button>
+    <button class="tab-btn" data-tab="find-replace">Find &amp; Replace</button>
+  </nav>
+
+  <section id="post-to-post" class="tab-panel active">
+    <h2>Post to Post</h2>
+    <p class="hint">3 tareeqe se use kar sakte ho: (1) EK link + kai cities - wahi source sab cities ke liye reuse hoga (2) kai links + EK city - har link apni jagah scrape ho ke usi ek city ke liye rewrite hoga (3) links aur cities dono barabar count mein - line-by-line jorha (line 1 ka link + line 1 ki city, line 2 ka link + line 2 ki city...).</p>
+    <label>Source links (ek line mein ek link - cities ke order se match karega)</label>
+    <textarea id="ptp-links" rows="5" placeholder="https://sites.google.com/view/...&#10;https://sites.google.com/view/...&#10;https://sites.google.com/view/..."></textarea>
+    <label>Prompt / instructions (optional - khali chodo toh default "Change this data for (city)" use hoga)</label>
+    <textarea id="ptp-prompt" rows="3" placeholder="e.g. same tone, professional and friendly"></textarea>
+    <label>Cities (ek line mein ek city - links ke order se match karega)</label>
+    <textarea id="ptp-cities" rows="5" placeholder="Lahore&#10;Karachi&#10;Islamabad"></textarea>
+    <label>Web address / slug (optional, cities ke order se match karega - khali chodo toh auto ban jayega)</label>
+    <textarea id="ptp-slugs" rows="5" placeholder="lahore-ac-repair&#10;karachi-ac-repair&#10;islamabad-ac-repair"></textarea>
+    <label>Call button number (optional)</label>
+    <input type="text" id="ptp-call" placeholder="923001234567">
+    <label>WhatsApp button number (optional)</label>
+    <input type="text" id="ptp-whatsapp" placeholder="923001234567">
+    <button class="run-btn" id="ptp-run">Run Post to Post</button>
+  </section>
+
+  <section id="ai-generated" class="tab-panel">
+    <h2>AI Generated</h2>
+    <p class="hint">Sirf ek topic do - Grok har post ka title/content khud generate karega, koi source link zaroori nahi.</p>
+    <label>Topic / prompt</label>
+    <textarea id="ai-topic" rows="3" placeholder="e.g. AC repair services in Lahore"></textarea>
+    <label>Kitni posts</label>
+    <input type="number" id="ai-count" value="5" min="1">
+    <label>Har post ke words (approx)</label>
+    <input type="number" id="ai-words" value="600" min="100">
+    <label>Call button number (optional)</label>
+    <input type="text" id="ai-call" placeholder="923001234567">
+    <label>WhatsApp button number (optional)</label>
+    <input type="text" id="ai-whatsapp" placeholder="923001234567">
+    <button class="run-btn" id="ai-run">Run AI Generated</button>
+  </section>
+
+  <section id="find-replace" class="tab-panel">
+    <h2>Find &amp; Replace</h2>
+    <p class="hint">Template links aur Naam/Slug list do (ek line mein ek) - har line ka link us line ke naam/slug se match hoga, phir jo bhi text/city/number placeholder replace karna hai us ke fields add karo (values bhi isi order se match hoti hain). Agar sab posts ke liye ek hi template use karna hai to link sirf EK BAAR likhna kaafi hai (khud-ba-khud sab naam/slug ke liye reuse ho jayega) - warna links aur naam/slug dono ki count barabar honi chahiye.</p>
+    <label>Template links (ek line mein ek link - naam/slug ke order se match karega)</label>
+    <textarea id="fr-links" rows="5" placeholder="https://sites.google.com/view/...&#10;https://sites.google.com/view/..."></textarea>
+    <div id="fr-fields"></div>
+    <button class="secondary-btn" id="fr-add-field">+ Field add karo</button>
+    <label>Naam/Slug list (ek line mein ek post - links ke order se match karega)</label>
+    <textarea id="fr-slugs" rows="5" placeholder="lahore-branch&#10;karachi-branch"></textarea>
+    <label>Call button number (optional)</label>
+    <input type="text" id="fr-call" placeholder="923001234567">
+    <label>WhatsApp button number (optional)</label>
+    <input type="text" id="fr-whatsapp" placeholder="923001234567">
+    <button class="run-btn" id="fr-run">Run Find &amp; Replace</button>
+  </section>
+
+  <div class="log-panel">
+    <h3>Progress</h3>
+    <div id="log" class="log"></div>
+  </div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

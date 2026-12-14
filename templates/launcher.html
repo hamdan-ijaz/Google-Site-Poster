@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Google Sites Auto-Poster - Setup</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+  .launcher { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  .step { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 1.25rem; margin-top: 1.2rem; }
+  .step.disabled { opacity: 0.5; }
+  #status-line { color: #94a3b8; font-size: 0.85rem; margin-top: 0.6rem; }
+  #vnc-wrap { display: none; margin-top: 1rem; }
+  #vnc-frame { width: 100%; height: 640px; border: 1px solid #334155; border-radius: 8px; background: #000; }
+  #open-app-btn { display: none; }
+</style>
+</head>
+<body>
+<div class="launcher">
+  <header>
+    <h1>Google Sites Auto-Poster</h1>
+    <p class="sub">Yeh page browser shuru karega jismein aap apna Google account khud login karenge.</p>
+  </header>
+
+  <div class="step">
+    <h2>Step 1 - Browser Shuru Karein</h2>
+    <p class="hint">Neeche button dabayein - server par ek Chrome window shuru hogi jo yahin niche dikhegi.</p>
+    <button class="run-btn" id="start-btn">Start Now</button>
+    <div id="status-line"></div>
+  </div>
+
+  <div class="step" id="login-step">
+    <h2>Step 2 - Apna Google Account Login Karein</h2>
+    <p class="hint">Neeche wali screen mein normal tarah se apna Google account login karein. Login hone ke baad "App Kholain" button dabayein.</p>
+    <div id="vnc-wrap">
+      <iframe id="vnc-frame"></iframe>
+    </div>
+    <button class="run-btn" id="open-app-btn">App Kholain</button>
+  </div>
+</div>
+<script>
+const startBtn = document.getElementById("start-btn");
+const statusLine = document.getElementById("status-line");
+const vncWrap = document.getElementById("vnc-wrap");
+const vncFrame = document.getElementById("vnc-frame");
+const openAppBtn = document.getElementById("open-app-btn");
+
+let pollTimer = null;
+
+function checkStatus() {
+  fetch("/api/chrome/status")
+    .then((r) => r.json())
+    .then((data) => {
+      if (data.running) {
+        statusLine.textContent = "Browser chal raha hai.";
+        vncWrap.style.display = "block";
+        openAppBtn.style.display = "inline-block";
+        if (!vncFrame.src) {
+          vncFrame.src = `http://${location.hostname}:6080/vnc.html?autoconnect=true&resize=remote`;
+        }
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      } else {
+        statusLine.textContent = "Browser shuru ho raha hai, thoda intezaar karein...";
+      }
+    })
+    .catch(() => {
+      statusLine.textContent = "Status check nahi ho saka, dobara koshish...";
+    });
+}
+
+startBtn.addEventListener("click", () => {
+  startBtn.disabled = true;
+  statusLine.textContent = "Shuru ho raha hai...";
+  fetch("/api/chrome/start", { method: "POST" })
+    .then((r) => r.json())
+    .then(() => {
+      pollTimer = setInterval(checkStatus, 2000);
+      checkStatus();
+    })
+    .catch((err) => {
+      statusLine.textContent = "Error: " + err;
+      startBtn.disabled = false;
+    });
+});
+
+openAppBtn.addEventListener("click", () => {
+  window.location.href = "/app";
+});
+
+// Agar browser pehle se hi chal raha ho (client ne page reload kiya ho).
+checkStatus();
+</script>
+</body>
+</html>
